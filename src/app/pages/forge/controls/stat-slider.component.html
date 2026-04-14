@@ -1,0 +1,16 @@
+<div class="stat-row">
+  <div class="label">
+    {{ label() }}
+    @if (bonus() > 0) {
+      <span class="bonus">+{{ bonus() }}</span>
+    }
+  </div>
+  <div class="bar">
+    <div class="fill" [style.width.%]="percent()"></div>
+  </div>
+  <div class="controls">
+    <button type="button" (click)="dec()" [disabled]="value() <= minValue()">−</button>
+    <span class="value">{{ total() }}</span>
+    <button type="button" (click)="inc()" [disabled]="!canIncrement()">+</button>
+  </div>
+</div>

@@ -1,0 +1,98 @@
+:host { display: contents; }
+
+.sheet {
+  position: sticky;
+  top: 3rem;
+  border: var(--rule);
+  background: linear-gradient(180deg,
+    color-mix(in oklab, var(--ink-deep) 85%, transparent),
+    color-mix(in oklab, var(--ink-void) 70%, transparent));
+  padding: 2rem;
+}
+
+.crest { width: 84px; height: 84px; margin: 0 auto 1rem; display: block; }
+
+.hero-name {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1.05;
+  margin-bottom: 0.25rem;
+  color: var(--parchment);
+}
+
+.hero-class {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+}
+
+.stats-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.stats-mini .row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--parchment-dim);
+}
+.stats-mini .bar {
+  height: 4px;
+  background: color-mix(in oklab, var(--ink-void) 80%, transparent);
+  position: relative;
+}
+.stats-mini .bar .fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--ember), var(--gold));
+  transition: width 0.4s ease;
+}
+.stats-mini .v { color: var(--parchment); font-weight: 500; }
+
+.backstory-snip {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--parchment);
+  font-weight: 300;
+  border-left: 2px solid var(--gold);
+  padding-left: 1rem;
+  margin: 0;
+}
+.backstory-snip::before {
+  content: '«';
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  margin-right: 0.1em;
+}
+.backstory-snip::after {
+  content: '»';
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  margin-left: 0.1em;
+}
+
+.sheet-foot {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--parchment-dim);
+}

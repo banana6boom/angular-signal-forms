@@ -4,24 +4,7 @@ import { RACES, RACE_LABELS, RACE_GLYPHS, RACE_BONUS_LABELS, type Race } from '.
 
 @Component({
   selector: 'app-race-picker',
-  template: `
-    <div class="race-grid" role="group" aria-label="Race">
-      @for (race of races; track race) {
-        <button
-          type="button"
-          class="race-card"
-          [attr.data-selected]="race === value()"
-          [attr.aria-pressed]="race === value()"
-          [attr.aria-label]="labels[race] + ', ' + bonuses[race]"
-          (click)="value.set(race)"
-        >
-          <div class="glyph" aria-hidden="true">{{ glyphs[race] }}</div>
-          <div class="name">{{ labels[race] }}</div>
-          <div class="bonus">{{ bonuses[race] }}</div>
-        </button>
-      }
-    </div>
-  `,
+  templateUrl: './race-picker.component.html',
   styleUrl: './race-picker.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

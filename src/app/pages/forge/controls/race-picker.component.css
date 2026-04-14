@@ -59,12 +59,11 @@
 }
 
 .race-card .bonus {
-  font-family: var(--font-italic);
-  font-style: italic;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--parchment-dim);
+  color: var(--parchment-soft);
   margin-top: var(--space-1);
-  font-variation-settings: "opsz" 144;
+  letter-spacing: 0.02em;
 }
 
 @media (max-width: 1080px) {

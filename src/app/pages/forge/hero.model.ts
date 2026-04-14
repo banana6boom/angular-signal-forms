@@ -31,10 +31,10 @@ export const ORIGINS: readonly Origin[] = ['frost', 'library', 'exile', 'pit', '
 export const STAT_KEYS: readonly (keyof HeroStats)[] = ['strength', 'agility', 'intellect', 'endurance'] as const;
 
 export const RACE_LABELS: Record<Race, string> = {
-  human: 'Human',
-  elf:   'Elf',
-  dwarf: 'Dwarf',
-  orc:   'Orc',
+  human: 'Человек',
+  elf:   'Эльф',
+  dwarf: 'Гном',
+  orc:   'Орк',
 };
 
 export const RACE_GLYPHS: Record<Race, string> = {
@@ -52,47 +52,47 @@ export const RACE_BONUSES: Record<Race, Partial<HeroStats>> = {
 };
 
 export const RACE_BONUS_LABELS: Record<Race, string> = {
-  human: '+1 all',
-  elf:   '+3 agi · +2 int',
-  dwarf: '+2 str · +3 end',
-  orc:   '+3 str · +2 end',
+  human: '+1 ко всем',
+  elf:   '+3 лвк · +2 инт',
+  dwarf: '+2 сил · +3 вын',
+  orc:   '+3 сил · +2 вын',
 };
 
 export const CLASS_LABELS: Record<HeroClass, string> = {
-  warrior: 'Warrior',
-  mage:    'Mage',
-  rogue:   'Rogue',
-  paladin: 'Paladin',
+  warrior: 'Воин',
+  mage:    'Маг',
+  rogue:   'Разбойник',
+  paladin: 'Паладин',
 };
 
 export const STAT_LABELS: Record<keyof HeroStats, string> = {
-  strength:  'Strength',
-  agility:   'Agility',
-  intellect: 'Intellect',
-  endurance: 'Endurance',
+  strength:  'Сила',
+  agility:   'Ловкость',
+  intellect: 'Интеллект',
+  endurance: 'Выносливость',
 };
 
 export const ORIGIN_LABELS: Record<Origin, string> = {
-  frost:   'Born in a frost-bitten village',
-  library: 'Raised in the floating libraries',
-  exile:   'Exiled from the obsidian court',
-  pit:     'Forged in the dragon-pits',
-  star:    'Found beneath a fallen star',
+  frost:   'Рождён в промёрзшей деревне',
+  library: 'Вырос в парящих библиотеках',
+  exile:   'Изгнан из обсидианового двора',
+  pit:     'Закалён в драконьих ямах',
+  star:    'Найден под упавшей звездой',
 };
 
 export const RACE_LORE: Record<Race, string> = {
-  human: 'children of the cobbled cities',
-  elf:   'children of the silver wood',
-  dwarf: 'sons of the deep forge',
-  orc:   'kin of the broken plains',
+  human: 'детей мощёных городов',
+  elf:   'детей серебряного леса',
+  dwarf: 'сынов глубинной кузни',
+  orc:   'родичей разбитых равнин',
 };
 
 export const ORIGIN_ACTIONS: Record<Origin, string> = {
-  frost:   'who survived the longest winter',
-  library: 'who read the forbidden chapter',
-  exile:   'who returned from the obsidian court',
-  pit:     'who wrestled the dragon and lived',
-  star:    'who fell from the night sky as a child',
+  frost:   'переживший самую долгую зиму',
+  library: 'прочитавший запретную главу',
+  exile:   'вернувшийся из обсидианового двора',
+  pit:     'боровшийся с драконом и выживший',
+  star:    'упавший с ночного неба ещё ребёнком',
 };
 
 export const INITIAL_HERO: Hero = {

@@ -1,0 +1,14 @@
+<div class="race-grid">
+  @for (race of races; track race) {
+    <button
+      type="button"
+      class="race-card"
+      [attr.data-selected]="race === value()"
+      (click)="value.set(race)"
+    >
+      <div class="glyph">{{ glyphs[race] }}</div>
+      <div class="name">{{ labels[race] }}</div>
+      <div class="bonus">{{ bonuses[race] }}</div>
+    </button>
+  }
+</div>

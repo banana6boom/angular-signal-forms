@@ -62,8 +62,8 @@ export class ForgeComponent {
   readonly heroModel = signal<Hero>(this.storage.load() ?? structuredClone(INITIAL_HERO));
 
   readonly heroForm = form(this.heroModel, (path) => {
-    required(path.name, { message: 'A name is required' });
-    minLength(path.name, 2, { message: 'At least 2 characters' });
+    required(path.name, { message: 'Нужно имя' });
+    minLength(path.name, 2, { message: 'Минимум 2 символа' });
 
     validateAsync(path.name, {
       params: ({ value }) => value().trim(),
@@ -80,21 +80,21 @@ export class ForgeComponent {
       onSuccess: (result) =>
         result?.available
           ? null
-          : { kind: 'nameTaken', message: 'That name already lives in the chronicles' },
-      onError: () => ({ kind: 'serverError', message: 'Could not verify name' }),
+          : { kind: 'nameTaken', message: 'Это имя уже вписано в хроники' },
+      onError: () => ({ kind: 'serverError', message: 'Не удалось проверить имя' }),
     });
 
     validate(path.stats, ({ value }) => {
       const stats = value();
       const remaining = remainingPoints(stats);
       if (remaining < 0) {
-        return { kind: 'overSpent', message: `Spent ${-remaining} more than allowed` };
+        return { kind: 'overSpent', message: `Потрачено на ${-remaining} больше допустимого` };
       }
       return null;
     });
 
-    required(path.backstory.origin, { message: 'Choose an origin' });
-    maxLength(path.backstory.biography, 280, { message: 'Max 280 characters' });
+    required(path.backstory.origin, { message: 'Выберите происхождение' });
+    maxLength(path.backstory.biography, 280, { message: 'Не более 280 символов' });
   });
 
   readonly remaining = computed(() => remainingPoints(this.heroModel().stats));
@@ -127,7 +127,7 @@ export class ForgeComponent {
     submit(this.heroForm, {
       action: async () => {
         const h = this.heroModel();
-        alert(`${h.name} the ${h.heroClass} steps into legend.`);
+        alert(`${h.name} — ${CLASS_LABELS[h.heroClass]} — входит в легенду.`);
       },
     });
   }
