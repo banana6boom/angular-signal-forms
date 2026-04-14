@@ -64,10 +64,7 @@ export class ForgeComponent {
     minLength(path.name, 2, { message: 'At least 2 characters' });
 
     validateAsync(path.name, {
-      params: ({ value }) => {
-        const name = value().trim();
-        return name.length >= 2 ? name : '';
-      },
+      params: ({ value }) => value().trim(),
       factory: (nameSignal: Signal<string | undefined>) =>
         resource({
           params: () => nameSignal(),
