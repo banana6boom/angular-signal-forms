@@ -1,16 +1,4 @@
-import {
-  ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal,
-} from '@angular/core';
-import { harmonicOf, echoOf, randomSeed } from './resonance.signals';
-
-interface LogEntry {
-  readonly ts: string;
-  readonly value: number;
-}
-
-const MAX_LOG = 5;
-const PULSE_INTERVAL_MS = 4000;
-const RIPPLE_RESET_DELAY_MS = 1700;
+import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 
 @Component({
   selector: 'app-resonance',
@@ -19,60 +7,34 @@ const RIPPLE_RESET_DELAY_MS = 1700;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResonanceComponent {
-  private readonly destroyRef = inject(DestroyRef);
+  readonly seed = signal(100);
 
-  readonly seed = signal<number>(60);
-  readonly harmonic = harmonicOf(this.seed);
-  readonly echo = echoOf(this.seed, this.harmonic);
+  readonly amplitude = signal(1.5);
 
-  readonly autoPulse = signal<boolean>(true);
-  readonly log = signal<readonly LogEntry[]>([]);
-  readonly rippleVisible = signal<boolean>(false);
+  readonly harmonic = computed(() => Math.round(this.seed() * this.amplitude()));
 
-  private pulseInterval: ReturnType<typeof setInterval> | undefined;
-  private rippleTimer: ReturnType<typeof setTimeout> | undefined;
+  readonly echo = computed(() => Math.round(this.harmonic() * 1.5));
+
+  readonly rippleVisible = signal(false);
 
   constructor() {
     effect(() => {
-      const value = this.seed();
-      this.log.update(prev => [
-        { ts: this.formatTime(new Date()), value },
-        ...prev,
-      ].slice(0, MAX_LOG));
-      this.triggerRipple();
+      this.seed();
+      this.amplitude();
+      this.toggleRipple();
     });
+  }
 
-    effect(() => {
-      const enabled = this.autoPulse();
-      if (this.pulseInterval) clearInterval(this.pulseInterval);
-      if (enabled) {
-        this.pulseInterval = setInterval(() => this.cast(), PULSE_INTERVAL_MS);
-      }
-    });
-
-    this.destroyRef.onDestroy(() => {
-      if (this.pulseInterval) clearInterval(this.pulseInterval);
-      if (this.rippleTimer) clearTimeout(this.rippleTimer);
-    });
+  private toggleRipple() {
+    this.rippleVisible.set(true);
+    setTimeout(() => this.rippleVisible.set(false), 1500);
   }
 
   cast(): void {
-    this.seed.set(randomSeed());
+    this.seed.set(Math.floor(50 + Math.random() * 251));
   }
 
-  toggleAuto(): void {
-    this.autoPulse.update(v => !v);
-  }
-
-  private triggerRipple(): void {
-    this.rippleVisible.set(false);
-    if (this.rippleTimer) clearTimeout(this.rippleTimer);
-    queueMicrotask(() => this.rippleVisible.set(true));
-    this.rippleTimer = setTimeout(() => this.rippleVisible.set(false), RIPPLE_RESET_DELAY_MS);
-  }
-
-  private formatTime(d: Date): string {
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  onAmplitudeInput(event: Event): void {
+    this.amplitude.set(Number((event.target as HTMLInputElement).value));
   }
 }

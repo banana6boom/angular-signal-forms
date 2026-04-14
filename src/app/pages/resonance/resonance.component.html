@@ -1,110 +1,73 @@
 <main>
-  <header class="res-header reveal reveal-1">
+  <header class="res-header">
     <div class="eyebrow">Folio II &middot; Pure signals &amp; effects</div>
     <h1>The <span class="em">Resonance</span></h1>
-    <p class="lede">A primal sigil of three orbs &mdash; one signal, two computed, one effect, and a small storm of light.</p>
   </header>
 
-  <div class="res-grid">
-
-    <aside class="panel reveal reveal-2">
-      <div class="panel-title">&#8767; readout</div>
-
-      <div class="signal-row seed">
-        <div class="name">
-          <span class="kind signal">signal</span>
-          <span class="id">seed</span>
-        </div>
-        <div class="formula">signal&lt;number&gt;(60)</div>
-        <div class="value">{{ seed() }}</div>
-      </div>
-
-      <div class="arrow-down">harmonic = round(seed &middot; 1.4)</div>
-
-      <div class="signal-row harmonic">
-        <div class="name">
-          <span class="kind computed">computed</span>
-          <span class="id">harmonic</span>
-        </div>
-        <div class="formula">() &#8658; round(seed() * 1.4)</div>
-        <div class="value">{{ harmonic() }}</div>
-      </div>
-
-      <div class="arrow-down">echo = harmonic + sin(seed)</div>
-
-      <div class="signal-row echo">
-        <div class="name">
-          <span class="kind computed">computed</span>
-          <span class="id">echo</span>
-        </div>
-        <div class="formula">() &#8658; harmonic() + sin(seed()/10)&middot;30</div>
-        <div class="value">{{ echo() }}</div>
-      </div>
-    </aside>
-
-    <div class="stage reveal reveal-3" aria-label="Three orbs whose radii are bound to seed, harmonic and echo signals">
-      <svg viewBox="0 0 720 405">
+  <div class="layout">
+    <div class="stage" aria-label="Three orbs whose radii are bound to seed, harmonic and echo signals">
+      <svg viewBox="0 0 960 640">
         <defs>
           <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
             <path d="M0,0 L6,3 L0,6 z" class="arrow-head"/>
           </marker>
         </defs>
 
-        <line x1="40" y1="200" x2="680" y2="200" stroke="#d4a84b" stroke-width="0.4" stroke-dasharray="2 6" opacity="0.4"/>
-        <line class="connector" x1="190" y1="200" x2="290" y2="200" marker-end="url(#arrowhead)"/>
-        <line class="connector" x1="430" y1="200" x2="530" y2="200" marker-end="url(#arrowhead)"/>
+        <line class="connector" x1="240" y1="200" x2="380" y2="200" marker-end="url(#arrowhead)"/>
+        <line class="connector" x1="580" y1="200" x2="720" y2="200" marker-end="url(#arrowhead)"/>
 
-        <circle class="orb seed-orb" cx="120" cy="200" [attr.r]="seed() * 0.75"/>
-        <text class="orb-label" x="120" y="320" text-anchor="middle">SEED &middot; signal</text>
-        <text class="orb-value" x="120" y="340" text-anchor="middle">{{ seed() }}</text>
-        <text class="formula-label" x="120" y="80" text-anchor="middle">signal&lt;number&gt;</text>
+        <circle class="orb seed-orb"     cx="160" cy="200" [attr.r]="seed() * 0.3"/>
+        <circle class="orb harmonic-orb" cx="480" cy="200" [attr.r]="harmonic() * 0.08"/>
+        <circle class="orb echo-orb"     cx="800" cy="200" [attr.r]="echo() * 0.09"/>
 
-        <circle class="orb harmonic-orb" cx="360" cy="200" [attr.r]="harmonic() * 0.75"/>
-        <text class="orb-label" x="360" y="320" text-anchor="middle">HARMONIC &middot; computed</text>
-        <text class="orb-value" x="360" y="340" text-anchor="middle">{{ harmonic() }}</text>
-        <text class="formula-label" x="360" y="80" text-anchor="middle">() &#8658; seed() * 1.4</text>
+        <text class="orb-label" x="160" y="340" text-anchor="middle">seed &middot; signal</text>
+        <text class="orb-label" x="480" y="340" text-anchor="middle">harmonic &middot; computed</text>
+        <text class="orb-label" x="800" y="340" text-anchor="middle">echo &middot; computed</text>
 
-        <circle class="orb echo-orb" cx="600" cy="200" [attr.r]="echo() * 0.75"/>
-        <text class="orb-label" x="600" y="320" text-anchor="middle">ECHO &middot; computed</text>
-        <text class="orb-value" x="600" y="340" text-anchor="middle">{{ echo() }}</text>
-        <text class="formula-label" x="600" y="80" text-anchor="middle">() &#8658; harmonic() + sin(seed()/10)&middot;30</text>
+        <text class="orb-ru" x="160" y="380" text-anchor="middle">источник</text>
+        <text class="orb-ru" x="480" y="380" text-anchor="middle">производное</text>
+        <text class="orb-ru" x="800" y="380" text-anchor="middle">производное от производного</text>
+
+        <text class="orb-value" x="160" y="450" text-anchor="middle">{{ seed() }}</text>
+        <text class="orb-value" x="480" y="450" text-anchor="middle">{{ harmonic() }}</text>
+        <text class="orb-value" x="800" y="450" text-anchor="middle">{{ echo() }}</text>
+
+        <text class="formula-label" x="160" y="500" text-anchor="middle">задаётся вручную</text>
+        <text class="formula-label" x="480" y="500" text-anchor="middle">seed &times; amplitude</text>
+        <text class="formula-label" x="800" y="500" text-anchor="middle">harmonic &times; 1.5</text>
 
         @if (rippleVisible()) {
           <g aria-hidden="true">
-            <circle class="ripple-burst seed"     cx="120" cy="200" [attr.r]="seed() * 0.75"/>
-            <circle class="ripple-burst harmonic" cx="360" cy="200" [attr.r]="harmonic() * 0.75"/>
-            <circle class="ripple-burst echo"     cx="600" cy="200" [attr.r]="echo() * 0.75"/>
+            <circle class="ripple-burst seed"     cx="160" cy="200" [attr.r]="seed() * 0.3"/>
+            <circle class="ripple-burst harmonic" cx="480" cy="200" [attr.r]="harmonic() * 0.08"/>
+            <circle class="ripple-burst echo"     cx="800" cy="200" [attr.r]="echo() * 0.09"/>
           </g>
         }
       </svg>
     </div>
 
-    <aside class="reveal reveal-4">
-      <div class="cast-block">
-        <button class="big-cast" type="button" aria-label="Cast resonance" (click)="cast()">
-          <span class="glyph" aria-hidden="true">&#8767;</span>
-          <span class="label">Cast resonance</span>
-          <span class="hint">&mdash; or wait for the auto-pulse</span>
-        </button>
+    <div class="controls">
+      <label class="slider">
+        <span class="slider-head">
+          <span class="kind">signal</span>
+          <span class="id">amplitude</span>
+          <span class="val">{{ amplitude().toFixed(1) }}</span>
+        </span>
+        <input
+          type="range"
+          min="1.3"
+          max="3"
+          step="0.1"
+          [value]="amplitude()"
+          (input)="onAmplitudeInput($event)"
+          aria-label="amplitude signal"
+        />
+      </label>
 
-        <button class="pulse-toggle" type="button" (click)="toggleAuto()" [attr.aria-pressed]="autoPulse()">
-          <span>auto-pulse &middot; 4s</span>
-          <span class="switch" [class.off]="!autoPulse()"></span>
-        </button>
-
-        <div class="effect-log">
-          <div class="head">effect log</div>
-          @for (entry of log(); track entry.ts + entry.value) {
-            <div class="line">
-              <span class="ts">{{ entry.ts }}</span>
-              <span class="ev">seed &rarr; {{ entry.value }}</span>
-            </div>
-          } @empty {
-            <div class="line"><span class="ts">&mdash;</span><span class="ev">awaiting&hellip;</span></div>
-          }
-        </div>
-      </div>
-    </aside>
-
+      <button class="big-cast" type="button" (click)="cast()">
+        <span class="glyph" aria-hidden="true">&#8767;</span>
+        <span class="label">Запустить</span>
+      </button>
+    </div>
   </div>
 </main>
