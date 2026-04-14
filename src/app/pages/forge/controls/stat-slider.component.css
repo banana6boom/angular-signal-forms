@@ -1,0 +1,79 @@
+.stat-row {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+}
+
+.stat-row .label {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.stat-row .label .bonus {
+  color: var(--rune-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  margin-left: var(--space-2);
+  font-style: normal;
+  letter-spacing: 0.1em;
+}
+
+.stat-row .bar {
+  height: 14px;
+  background: color-mix(in oklab, var(--ink-void) 80%, transparent);
+  border: 1px solid color-mix(in oklab, var(--gold) 25%, transparent);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-row .bar .fill {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--ember) 0%, var(--ember-soft) 100%);
+  transition: width 0.5s cubic-bezier(.22,.61,.36,1);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--ember) 60%, transparent);
+}
+
+.stat-row .bar .fill.bonus-overlay {
+  background: linear-gradient(90deg, transparent 0%, var(--rune-cyan) 100%);
+  opacity: 0.8;
+  mix-blend-mode: screen;
+}
+
+.stat-row .controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stat-row .controls button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.stat-row .controls button:hover:not(:disabled) {
+  background: var(--ember);
+  color: var(--ink-void);
+  border-color: var(--ember);
+}
+
+.stat-row .controls button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.stat-row .controls .value {
+  width: 30px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--parchment);
+}
