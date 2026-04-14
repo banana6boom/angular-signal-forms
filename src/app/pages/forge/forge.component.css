@@ -1,0 +1,242 @@
+/* ============================================================
+   forge.component.css — Hero Forge form styles
+   ============================================================ */
+
+main {
+  min-height: 100vh;
+  padding: clamp(6rem, 11vh, 8rem) clamp(1.5rem, 5vw, 5rem) 4rem;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* -------- header -------- */
+.forge-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
+  flex-wrap: wrap;
+}
+.forge-header .titling { max-width: 720px; }
+.forge-header .eyebrow { margin-bottom: var(--space-4); }
+.forge-header h1 {
+  font-size: clamp(2.8rem, 5.5vw, 4.6rem);
+  line-height: 0.95;
+}
+.forge-header h1 .em {
+  font-style: italic;
+  font-family: var(--font-italic);
+  color: var(--ember);
+  font-variation-settings: "opsz" 144;
+}
+.forge-header .lede {
+  margin-top: var(--space-4);
+  color: var(--parchment-dim);
+  font-size: 1rem;
+  font-family: var(--font-italic);
+  font-style: italic;
+  max-width: 60ch;
+}
+
+/* form status badge */
+.status-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6);
+  border: var(--rule);
+  background: color-mix(in oklab, var(--ink-deep) 60%, transparent);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  min-width: 200px;
+}
+.status-badge .row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  color: var(--parchment-dim);
+}
+.status-badge .row strong {
+  color: var(--rune-cyan);
+  font-weight: 500;
+}
+.status-badge .row.invalid strong { color: var(--blood); }
+.status-badge .row.pending strong { color: var(--gold); }
+
+/* -------- two-column layout -------- */
+.forge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: start;
+}
+
+/* -------- left column: form -------- */
+
+.panel {
+  border: var(--rule);
+  background: linear-gradient(180deg,
+    color-mix(in oklab, var(--ink-deep) 75%, transparent),
+    color-mix(in oklab, var(--ink-mist) 50%, transparent));
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  position: relative;
+}
+.panel::before, .panel::after {
+  content: ''; position: absolute; width: 16px; height: 16px;
+}
+.panel::before { top: -1px; left: -1px; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+.panel::after  { bottom: -1px; right: -1px; border-bottom: 1px solid var(--gold); border-right: 1px solid var(--gold); }
+
+.field-group { margin-bottom: var(--space-8); }
+.field-group:last-child { margin-bottom: 0; }
+.field-group.last { margin-bottom: 0; }
+
+.group-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.group-label .num {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--ember);
+  line-height: 1;
+}
+.group-label .name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--parchment);
+}
+.group-label .name .it { font-family: var(--font-italic); font-style: italic; color: var(--parchment-dim); }
+.group-label .line { flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 50%, transparent), transparent); }
+
+/* generic input */
+.input-shell {
+  display: flex;
+  align-items: center;
+  border: 1px solid color-mix(in oklab, var(--gold) 30%, transparent);
+  background: color-mix(in oklab, var(--ink-void) 70%, transparent);
+  transition: border-color 0.3s;
+}
+.input-shell:focus-within { border-color: var(--ember); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ember) 18%, transparent); }
+.input-shell input,
+.input-shell select,
+.input-shell textarea {
+  flex: 1;
+  padding: 0.85rem 1rem;
+  background: transparent;
+  border: 0;
+  color: var(--parchment);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  outline: none;
+}
+.input-shell input::placeholder,
+.input-shell textarea::placeholder { color: color-mix(in oklab, var(--parchment-dim) 70%, transparent); font-style: italic; }
+.input-shell .icon {
+  padding: 0 var(--space-4);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.input-shell select { appearance: none; cursor: pointer; padding-right: 2.5rem; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+
+.field-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--parchment-dim);
+}
+.field-meta .err { color: var(--blood); }
+.field-meta .ok  { color: var(--rune-cyan); }
+.field-meta .pending { color: var(--gold); display: flex; align-items: center; gap: var(--space-2); }
+.field-meta .pending::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  border: 1.5px solid var(--gold); border-top-color: transparent;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- stats block ---------- */
+.stats-block { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.points-counter {
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid color-mix(in oklab, var(--rune-cyan) 30%, transparent);
+  background: color-mix(in oklab, var(--rune-cyan) 6%, transparent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.points-counter .label { color: var(--parchment-dim); }
+.points-counter .value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-style: italic;
+  color: var(--rune-cyan);
+  text-shadow: var(--glow-cyan);
+}
+.points-counter.over { border-color: var(--blood); background: color-mix(in oklab, var(--blood) 10%, transparent); }
+.points-counter.over .value { color: var(--blood); text-shadow: 0 0 20px color-mix(in oklab, var(--blood) 50%, transparent); }
+
+/* ---------- backstory nested group ---------- */
+.nested-group {
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  border-left: 2px solid var(--gold);
+  background: color-mix(in oklab, var(--ink-void) 30%, transparent);
+}
+.nested-group .nested-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: var(--space-4);
+}
+.nested-group .field-group { margin-bottom: var(--space-4); }
+.nested-group textarea { min-height: 90px; resize: vertical; font-family: var(--font-body); font-size: 0.95rem; line-height: 1.6; color: var(--parchment); }
+
+/* ---------- submit area ---------- */
+.submit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: var(--rule);
+}
+.submit-row .btn { padding: 1.1rem 2.4rem; font-size: 0.85rem; }
+.save-blip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rune-cyan);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.save-blip::before { content: ''; width: 6px; height: 6px; background: var(--rune-cyan); border-radius: 50%; box-shadow: var(--glow-cyan); }
+
+/* -------- responsive -------- */
+@media (max-width: 1080px) {
+  .forge-grid { grid-template-columns: 1fr; }
+}

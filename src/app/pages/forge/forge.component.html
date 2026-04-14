@@ -1,0 +1,156 @@
+<main>
+  <header class="forge-header reveal reveal-1">
+    <div class="titling">
+      <div class="eyebrow">Folio I · Forms made of signals</div>
+      <h1>Forge of <span class="em">Champions</span></h1>
+      <p class="lede">
+        Inscribe a hero's name, choose their bloodline, distribute the
+        twenty points granted at birth, and pen their origin in the margins.
+      </p>
+    </div>
+    <div class="status-badge">
+      <div class="row" [class.invalid]="heroForm().invalid()">
+        <span>form</span>
+        <strong>{{ heroForm().valid() ? 'valid' : (heroForm().pending() ? 'pending' : 'invalid') }}</strong>
+      </div>
+      <div class="row" [class.pending]="heroForm.name().pending()">
+        <span>name</span>
+        <strong>{{ heroForm.name().pending() ? 'checking…' : (heroForm.name().valid() ? 'unique' : 'invalid') }}</strong>
+      </div>
+      <div class="row" [class.invalid]="remaining() < 0">
+        <span>points</span>
+        <strong>{{ totalPoints - remaining() }} / {{ totalPoints }}</strong>
+      </div>
+    </div>
+  </header>
+
+  <form class="forge-grid" novalidate (submit)="onSubmit($event)">
+    <section class="panel reveal reveal-2">
+
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">i.</span>
+          <span class="name">A name <span class="it">to be remembered</span></span>
+          <span class="line" aria-hidden="true"></span>
+        </div>
+        <div class="input-shell">
+          <span class="icon" aria-hidden="true">&#x2336;</span>
+          <input type="text" placeholder="Whisper a name…" [formField]="heroForm.name" aria-label="Hero name" />
+        </div>
+        <div class="field-meta">
+          @if (heroForm.name().pending()) {
+            <span class="pending">checking the chronicles…</span>
+          } @else if (heroForm.name().touched() && heroForm.name().invalid()) {
+            <span class="err">{{ heroForm.name().errors()[0].message }}</span>
+          } @else if (heroForm.name().valid() && heroForm.name().value().length > 0) {
+            <span class="ok">&#x2713; unique in the chronicles</span>
+          } @else {
+            <span>min 2 · async check</span>
+          }
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">ii.</span>
+          <span class="name">Bloodline <span class="it">— a custom Control</span></span>
+          <span class="line" aria-hidden="true"></span>
+        </div>
+        <app-race-picker [formField]="heroForm.race" />
+      </div>
+
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">iii.</span>
+          <span class="name">Vocation</span>
+          <span class="line" aria-hidden="true"></span>
+        </div>
+        <div class="input-shell">
+          <span class="icon" aria-hidden="true">&#xa7;</span>
+          <select [formField]="heroForm.heroClass" aria-label="Class">
+            @for (cls of classes; track cls) {
+              <option [value]="cls">{{ classLabels[cls] }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">iv.</span>
+          <span class="name">Attributes <span class="it">— custom StatSlider</span></span>
+          <span class="line" aria-hidden="true"></span>
+        </div>
+        <div class="stats-block">
+          @for (key of statKeys; track key) {
+            <app-stat-slider
+              [formField]="heroForm.stats[key]"
+              [label]="statLabels[key]"
+              [bonus]="bonusFor(key)"
+              [canIncrement]="canIncrement()"
+            />
+          }
+        </div>
+        <div class="points-counter" [class.over]="remaining() < 0">
+          <span class="label">Points remaining</span>
+          <span class="value">{{ remaining() }} / {{ totalPoints }}</span>
+        </div>
+        @if (heroForm.stats().invalid()) {
+          <div class="field-meta">
+            <span class="err">{{ heroForm.stats().errors()[0].message }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">v.</span>
+          <span class="name">Backstory <span class="it">— a nested group</span></span>
+          <span class="line" aria-hidden="true"></span>
+        </div>
+        <div class="nested-group">
+          <div class="nested-label">field.backstory &#x21B3;</div>
+
+          <div class="field-group">
+            <div class="input-shell">
+              <span class="icon" aria-hidden="true">&#x25b2;</span>
+              <select [formField]="heroForm.backstory.origin" aria-label="Origin">
+                @for (origin of origins; track origin) {
+                  <option [value]="origin">{{ originLabels[origin] }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group last">
+            <div class="input-shell">
+              <textarea
+                [formField]="heroForm.backstory.biography"
+                placeholder="Pen the chapter of their youth, or leave it to the loremaster…"
+                aria-label="Biography"
+              ></textarea>
+            </div>
+            <div class="field-meta">
+              <span>{{ biographyLength() }} / 280</span>
+              @if (heroForm.backstory.biography().invalid()) {
+                <span class="err">{{ heroForm.backstory.biography().errors()[0].message }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button class="btn btn-ember" type="submit" [disabled]="heroForm().invalid() || heroForm().pending()">
+          <span>Forge the champion</span>
+        </button>
+        @if (showSaveBlip()) {
+          <span class="save-blip">Inscribed in the codex</span>
+        }
+      </div>
+
+    </section>
+
+    <app-character-sheet [hero]="heroModel()" />
+  </form>
+</main>
