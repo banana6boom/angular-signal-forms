@@ -9,22 +9,22 @@
       </p>
     </div>
     <div class="status-badge">
-      <div class="row" [class.invalid]="heroForm().invalid()">
+      <div class="row">
         <span>форма</span>
-        <strong>{{ heroForm().valid() ? 'готова' : (heroForm().pending() ? 'ждёт…' : 'ошибка') }}</strong>
+        <strong>—</strong>
       </div>
-      <div class="row" [class.pending]="heroForm.name().pending()">
+      <div class="row">
         <span>имя</span>
-        <strong>{{ heroForm.name().pending() ? 'проверяем…' : (heroForm.name().valid() ? 'свободно' : 'ошибка') }}</strong>
+        <strong>—</strong>
       </div>
-      <div class="row" [class.invalid]="remaining() < 0">
+      <div class="row">
         <span>очки</span>
-        <strong>{{ totalPoints - remaining() }} / {{ totalPoints }}</strong>
+        <strong>— / {{ totalPoints }}</strong>
       </div>
     </div>
   </header>
 
-  <form class="forge-grid" novalidate (submit)="onSubmit($event)">
+  <form class="forge-grid" novalidate>
     <section class="panel reveal reveal-2">
 
       <div class="field-group">
@@ -35,18 +35,10 @@
         </div>
         <div class="input-shell">
           <span class="icon">&#x2336;</span>
-          <input type="text" placeholder="Шепните имя…" [formField]="heroForm.name" />
+          <input type="text" placeholder="Шепните имя…" />
         </div>
         <div class="field-meta">
-          @if (heroForm.name().pending()) {
-            <span class="pending">сверяемся с хрониками…</span>
-          } @else if (heroForm.name().touched() && heroForm.name().invalid()) {
-            <span class="err">{{ heroForm.name().errors()[0].message }}</span>
-          } @else if (heroForm.name().valid() && heroForm.name().value().length > 0) {
-            <span class="ok">&#x2713; в хрониках свободно</span>
-          } @else {
-            <span>мин 2 · асинхронная проверка</span>
-          }
+          <span>мин 2 · асинхронная проверка</span>
         </div>
       </div>
 
@@ -56,7 +48,7 @@
           <span class="name">Кровь <span class="it">— кастомный Control</span></span>
           <span class="line"></span>
         </div>
-        <app-race-picker [formField]="heroForm.race" />
+        <app-race-picker />
       </div>
 
       <div class="field-group">
@@ -67,7 +59,7 @@
         </div>
         <div class="input-shell">
           <span class="icon">&#xa7;</span>
-          <select [formField]="heroForm.heroClass">
+          <select>
             @for (cls of classes; track cls) {
               <option [value]="cls">{{ classLabels[cls] }}</option>
             }
@@ -83,23 +75,13 @@
         </div>
         <div class="stats-block">
           @for (key of statKeys; track key) {
-            <app-stat-slider
-              [formField]="heroForm.stats[key]"
-              [label]="statLabels[key]"
-              [bonus]="bonusFor(key)"
-              [canIncrement]="canIncrement()"
-            />
+            <app-stat-slider [label]="statLabels[key]" />
           }
         </div>
-        <div class="points-counter" [class.over]="remaining() < 0">
+        <div class="points-counter">
           <span class="label">Осталось очков</span>
-          <span class="value">{{ remaining() }} / {{ totalPoints }}</span>
+          <span class="value">— / {{ totalPoints }}</span>
         </div>
-        @if (heroForm.stats().invalid()) {
-          <div class="field-meta">
-            <span class="err">{{ heroForm.stats().errors()[0].message }}</span>
-          </div>
-        }
       </div>
 
       <div class="field-group">
@@ -114,7 +96,7 @@
           <div class="field-group">
             <div class="input-shell">
               <span class="icon">&#x25b2;</span>
-              <select [formField]="heroForm.backstory.origin">
+              <select>
                 @for (origin of origins; track origin) {
                   <option [value]="origin">{{ originLabels[origin] }}</option>
                 }
@@ -124,28 +106,19 @@
 
           <div class="field-group last">
             <div class="input-shell">
-              <textarea
-                [formField]="heroForm.backstory.biography"
-                placeholder="Опишите главу его юности или оставьте летописцу…"
-              ></textarea>
+              <textarea placeholder="Опишите главу его юности или оставьте летописцу…"></textarea>
             </div>
             <div class="field-meta">
-              <span>{{ biographyLength() }} / 280</span>
-              @if (heroForm.backstory.biography().invalid()) {
-                <span class="err">{{ heroForm.backstory.biography().errors()[0].message }}</span>
-              }
+              <span>— / 280</span>
             </div>
           </div>
         </div>
       </div>
 
       <div class="submit-row">
-        <button class="btn btn-ember" type="submit" [disabled]="heroForm().invalid() || heroForm().pending()">
+        <button class="btn btn-ember" type="submit">
           <span>Выковать чемпиона</span>
         </button>
-        @if (showSaveBlip()) {
-          <span class="save-blip">Вписано в кодекс</span>
-        }
       </div>
 
     </section>

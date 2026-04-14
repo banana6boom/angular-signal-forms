@@ -23,7 +23,6 @@ export interface Hero {
 }
 
 export const TOTAL_POINTS = 20;
-export const MIN_STAT = 1;
 
 export const RACES: readonly Race[] = ['human', 'elf', 'dwarf', 'orc'] as const;
 export const CLASSES: readonly HeroClass[] = ['warrior', 'mage', 'rogue', 'paladin'] as const;
@@ -44,18 +43,11 @@ export const RACE_GLYPHS: Record<Race, string> = {
   orc:   '☠',
 };
 
-export const RACE_BONUSES: Record<Race, Partial<HeroStats>> = {
-  human: { strength: 1, agility: 1, intellect: 1, endurance: 1 },
-  elf:   { agility: 3, intellect: 2 },
-  dwarf: { strength: 2, endurance: 3 },
-  orc:   { strength: 3, endurance: 2 },
-};
-
 export const RACE_BONUS_LABELS: Record<Race, string> = {
-  human: '+1 ко всем',
-  elf:   '+3 лвк · +2 инт',
-  dwarf: '+2 сил · +3 вын',
-  orc:   '+3 сил · +2 вын',
+  human: 'дети мощёных городов',
+  elf:   'дети серебряного леса',
+  dwarf: 'сыны глубинной кузни',
+  orc:   'родичи разбитых равнин',
 };
 
 export const CLASS_LABELS: Record<HeroClass, string> = {
@@ -80,32 +72,13 @@ export const ORIGIN_LABELS: Record<Origin, string> = {
   star:    'Найден под упавшей звездой',
 };
 
-export const RACE_LORE: Record<Race, string> = {
-  human: 'детей мощёных городов',
-  elf:   'детей серебряного леса',
-  dwarf: 'сынов глубинной кузни',
-  orc:   'родичей разбитых равнин',
-};
-
-export const ORIGIN_ACTIONS: Record<Origin, string> = {
-  frost:   'переживший самую долгую зиму',
-  library: 'прочитавший запретную главу',
-  exile:   'вернувшийся из обсидианового двора',
-  pit:     'боровшийся с драконом и выживший',
-  star:    'упавший с ночного неба ещё ребёнком',
-};
-
 export const INITIAL_HERO: Hero = {
   name: '',
   race: 'human',
   heroClass: 'warrior',
-  stats: { strength: 5, agility: 5, intellect: 5, endurance: 5 },
+  stats: { strength: 3, agility: 3, intellect: 3, endurance: 3 },
   backstory: { origin: 'frost', biography: '' },
 };
-
-export function totalStat(base: number, race: Race, key: keyof HeroStats): number {
-  return base + (RACE_BONUSES[race][key] ?? 0);
-}
 
 export function spentPoints(stats: HeroStats): number {
   return stats.strength + stats.agility + stats.intellect + stats.endurance;
