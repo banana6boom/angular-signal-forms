@@ -1,0 +1,85 @@
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-meta reveal reveal-1">
+        <span class="eyebrow">Volume I · MMXXVI</span>
+        <span class="dot"></span>
+        <span class="roman">A field guide</span>
+      </div>
+
+      <h1 class="reveal reveal-2">
+        <span class="line">The Signals</span>
+        <span class="line resonance">Codex.</span>
+      </h1>
+
+      <p class="hero-lede reveal reveal-3">
+        Two demonstrations of <strong>Angular Signals</strong> and the new
+        <strong>Signal Forms</strong> API. Reactivity without subscriptions.
+        Forms without ceremony.
+      </p>
+    </div>
+
+    <aside class="rune-stack reveal reveal-4">
+      <div class="rune-card">
+        <div class="label">From the margins</div>
+        <p class="quote">No <code>subscribe</code>. No <code>takeUntil</code>. No <code>ngOnDestroy</code>. The model is a signal, the form is a function, the rest is consequence.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="folios">
+    <a routerLink="/forge" class="folio left reveal reveal-3">
+      <div class="numeral">I.</div>
+      <h2>
+        Hero Forge
+        <span class="sub">— forms made of signals</span>
+      </h2>
+      <app-deco-rule />
+      <p>
+        Forge a champion of the realm: name, race, class, attributes, and a
+        backstory inscribed in your own hand. Demonstrates nested fields,
+        synchronous and asynchronous validation, and two custom controls.
+      </p>
+      <ul class="features">
+        <li>form() &amp; nested groups</li>
+        <li>sync · async validation</li>
+        <li>custom controls (RacePicker, StatSlider)</li>
+        <li>autosave via effect()</li>
+      </ul>
+      <span class="enter">Enter the forge <span class="arrow">→</span></span>
+    </a>
+
+    <a routerLink="/resonance" class="folio right reveal reveal-4">
+      <div class="numeral">II.</div>
+      <h2>
+        The Resonance
+        <span class="sub">— three concentric echoes</span>
+      </h2>
+      <app-deco-rule />
+      <p>
+        A primal sigil of three orbs, each tied to the next by a chain of
+        computed signals. Cast the spell — the rings ripple, the derived
+        values cascade, and the air bursts into sparks.
+      </p>
+      <ul class="features">
+        <li>signal() · computed() · effect()</li>
+        <li>chained derivations</li>
+        <li>SVG geometry bound to state</li>
+        <li>ripple waves from pure CSS</li>
+      </ul>
+      <span class="enter">Cast the spell <span class="arrow">→</span></span>
+    </a>
+  </section>
+
+  <footer class="meta reveal reveal-5">
+    <div class="left">
+      <span>Angular 21.2</span>
+      <span>·</span>
+      <span>&#64;angular/forms/signals</span>
+    </div>
+    <div class="right">
+      <span class="blink"></span>
+      <span>signals · live</span>
+    </div>
+  </footer>
+</main>
