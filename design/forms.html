@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hero Forge · The Signals Codex</title>
+<link rel="stylesheet" href="./tokens.css" />
+<style>
+  /* ============================================================
+     forms.html — Hero Forge
+     Demonstrates: nested groups, sync+async validation, 2 custom controls
+     ============================================================ */
+
+  main {
+    min-height: 100vh;
+    padding: clamp(6rem, 11vh, 8rem) clamp(1.5rem, 5vw, 5rem) 4rem;
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+
+  /* -------- header -------- */
+  .forge-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin-bottom: var(--space-12);
+    flex-wrap: wrap;
+  }
+  .forge-header .titling { max-width: 720px; }
+  .forge-header .eyebrow { margin-bottom: var(--space-4); }
+  .forge-header h1 {
+    font-size: clamp(2.8rem, 5.5vw, 4.6rem);
+    line-height: 0.95;
+  }
+  .forge-header h1 .em {
+    font-style: italic;
+    font-family: var(--font-italic);
+    color: var(--ember);
+    font-variation-settings: "opsz" 144;
+  }
+  .forge-header .lede {
+    margin-top: var(--space-4);
+    color: var(--parchment-dim);
+    font-size: 1rem;
+    font-family: var(--font-italic);
+    font-style: italic;
+    max-width: 60ch;
+  }
+
+  /* form status badge */
+  .status-badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    border: var(--rule);
+    background: color-mix(in oklab, var(--ink-deep) 60%, transparent);
+    backdrop-filter: blur(6px);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    min-width: 200px;
+  }
+  .status-badge .row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    color: var(--parchment-dim);
+  }
+  .status-badge .row strong {
+    color: var(--rune-cyan);
+    font-weight: 500;
+  }
+  .status-badge .row.invalid strong { color: var(--blood); }
+  .status-badge .row.pending strong { color: var(--gold); }
+
+  /* -------- two-column layout -------- */
+  .forge-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  /* -------- left column: form -------- */
+
+  .panel {
+    border: var(--rule);
+    background: linear-gradient(180deg,
+      color-mix(in oklab, var(--ink-deep) 75%, transparent),
+      color-mix(in oklab, var(--ink-mist) 50%, transparent));
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    position: relative;
+  }
+  .panel::before, .panel::after {
+    content: ''; position: absolute; width: 16px; height: 16px;
+  }
+  .panel::before { top: -1px; left: -1px; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+  .panel::after  { bottom: -1px; right: -1px; border-bottom: 1px solid var(--gold); border-right: 1px solid var(--gold); }
+
+  .field-group { margin-bottom: var(--space-8); }
+  .field-group:last-child { margin-bottom: 0; }
+
+  .group-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .group-label .num {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--ember);
+    line-height: 1;
+  }
+  .group-label .name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--parchment);
+  }
+  .group-label .name .it { font-family: var(--font-italic); font-style: italic; color: var(--parchment-dim); }
+  .group-label .line { flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 50%, transparent), transparent); }
+
+  /* generic input */
+  .input-shell {
+    display: flex;
+    align-items: center;
+    border: 1px solid color-mix(in oklab, var(--gold) 30%, transparent);
+    background: color-mix(in oklab, var(--ink-void) 70%, transparent);
+    transition: border-color 0.3s;
+  }
+  .input-shell:focus-within { border-color: var(--ember); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ember) 18%, transparent); }
+  .input-shell input,
+  .input-shell select,
+  .input-shell textarea {
+    flex: 1;
+    padding: 0.85rem 1rem;
+    background: transparent;
+    border: 0;
+    color: var(--parchment);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    outline: none;
+  }
+  .input-shell input::placeholder,
+  .input-shell textarea::placeholder { color: color-mix(in oklab, var(--parchment-dim) 70%, transparent); font-style: italic; }
+  .input-shell .icon {
+    padding: 0 var(--space-4);
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+  .input-shell select { appearance: none; cursor: pointer; padding-right: 2.5rem; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+
+  .field-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--parchment-dim);
+  }
+  .field-meta .err { color: var(--blood); }
+  .field-meta .ok  { color: var(--rune-cyan); }
+  .field-meta .pending { color: var(--gold); display: flex; align-items: center; gap: var(--space-2); }
+  .field-meta .pending::before {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    border: 1.5px solid var(--gold); border-top-color: transparent;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- custom control: RacePicker ---------- */
+  .race-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-3);
+  }
+  .race-card {
+    position: relative;
+    padding: var(--space-4) var(--space-3) var(--space-3);
+    border: 1px solid color-mix(in oklab, var(--gold) 25%, transparent);
+    background: color-mix(in oklab, var(--ink-void) 60%, transparent);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.35s cubic-bezier(.22,.61,.36,1);
+    color: var(--parchment-dim);
+  }
+  .race-card:hover {
+    border-color: var(--ember);
+    color: var(--parchment);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -10px rgba(0,0,0,0.6);
+  }
+  .race-card[data-selected="true"] {
+    border-color: var(--ember);
+    background: linear-gradient(180deg,
+      color-mix(in oklab, var(--ember) 14%, transparent),
+      color-mix(in oklab, var(--blood) 6%, transparent));
+    color: var(--parchment);
+    box-shadow: var(--glow-ember);
+  }
+  .race-card[data-selected="true"]::after {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border: 1px solid var(--ember);
+    pointer-events: none;
+  }
+  .race-card .glyph {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--ember);
+    line-height: 1;
+    margin-bottom: var(--space-2);
+  }
+  .race-card[data-selected="false"] .glyph { color: var(--gold); }
+  .race-card .name {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .race-card .bonus {
+    font-family: var(--font-italic);
+    font-style: italic;
+    font-size: 0.72rem;
+    color: var(--parchment-dim);
+    margin-top: var(--space-1);
+    font-variation-settings: "opsz" 144;
+  }
+
+  /* ---------- custom control: StatSlider ---------- */
+  .stats-block { display: flex; flex-direction: column; gap: var(--space-3); }
+  .stat-row {
+    display: grid;
+    grid-template-columns: 130px 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+  }
+  .stat-row .label {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  .stat-row .label .bonus {
+    color: var(--rune-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    margin-left: var(--space-2);
+    font-style: normal;
+    letter-spacing: 0.1em;
+  }
+  .stat-row .bar {
+    height: 14px;
+    background: color-mix(in oklab, var(--ink-void) 80%, transparent);
+    border: 1px solid color-mix(in oklab, var(--gold) 25%, transparent);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-row .bar .fill {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--ember) 0%, var(--ember-soft) 100%);
+    transition: width 0.5s cubic-bezier(.22,.61,.36,1);
+    box-shadow: 0 0 12px color-mix(in oklab, var(--ember) 60%, transparent);
+  }
+  .stat-row .bar .fill.bonus-overlay {
+    background: linear-gradient(90deg, transparent 0%, var(--rune-cyan) 100%);
+    opacity: 0.8;
+    mix-blend-mode: screen;
+  }
+  .stat-row .controls { display: flex; align-items: center; gap: var(--space-2); }
+  .stat-row .controls button {
+    width: 28px; height: 28px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .stat-row .controls button:hover:not(:disabled) {
+    background: var(--ember);
+    color: var(--ink-void);
+    border-color: var(--ember);
+  }
+  .stat-row .controls button:disabled { opacity: 0.3; cursor: not-allowed; }
+  .stat-row .controls .value {
+    width: 30px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--parchment);
+  }
+
+  .points-counter {
+    margin-top: var(--space-6);
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid color-mix(in oklab, var(--rune-cyan) 30%, transparent);
+    background: color-mix(in oklab, var(--rune-cyan) 6%, transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .points-counter .label { color: var(--parchment-dim); }
+  .points-counter .value {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-style: italic;
+    color: var(--rune-cyan);
+    text-shadow: var(--glow-cyan);
+  }
+  .points-counter.over { border-color: var(--blood); background: color-mix(in oklab, var(--blood) 10%, transparent); }
+  .points-counter.over .value { color: var(--blood); text-shadow: 0 0 20px color-mix(in oklab, var(--blood) 50%, transparent); }
+
+  /* ---------- backstory nested group ---------- */
+  .nested-group {
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    border-left: 2px solid var(--gold);
+    background: color-mix(in oklab, var(--ink-void) 30%, transparent);
+  }
+  .nested-group .nested-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: var(--space-4);
+  }
+  .nested-group .field-group { margin-bottom: var(--space-4); }
+  .nested-group textarea { min-height: 90px; resize: vertical; font-family: var(--font-body); font-size: 0.95rem; line-height: 1.6; color: var(--parchment); }
+
+  /* ---------- submit area ---------- */
+  .submit-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: var(--rule);
+  }
+  .submit-row .btn { padding: 1.1rem 2.4rem; font-size: 0.85rem; }
+  .save-blip {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rune-cyan);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .save-blip::before { content: ''; width: 6px; height: 6px; background: var(--rune-cyan); border-radius: 50%; box-shadow: var(--glow-cyan); }
+
+  /* -------- right column: character sheet -------- */
+
+  .sheet {
+    position: sticky;
+    top: var(--space-12);
+    border: var(--rule);
+    background: linear-gradient(180deg,
+      color-mix(in oklab, var(--ink-deep) 85%, transparent),
+      color-mix(in oklab, var(--ink-void) 70%, transparent));
+    padding: var(--space-8);
+  }
+
+  .sheet .crest {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto var(--space-4);
+    display: block;
+  }
+
+  .sheet .hero-name {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    line-height: 1.05;
+    margin-bottom: var(--space-1);
+  }
+  .sheet .hero-name .placeholder { color: var(--parchment-dim); font-style: italic; }
+  .sheet .hero-class {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: var(--space-6);
+  }
+
+  .sheet .deco-rule { margin-bottom: var(--space-6); }
+
+  .sheet .stats-mini { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-6); }
+  .sheet .stats-mini .row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--parchment-dim);
+  }
+  .sheet .stats-mini .bar {
+    height: 4px;
+    background: color-mix(in oklab, var(--ink-void) 80%, transparent);
+    position: relative;
+  }
+  .sheet .stats-mini .bar .fill {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--ember), var(--gold));
+  }
+  .sheet .stats-mini .v { color: var(--parchment); font-weight: 500; }
+
+  .sheet .backstory-snip {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--parchment);
+    font-weight: 300;
+    border-left: 2px solid var(--gold);
+    padding-left: var(--space-4);
+    margin: 0;
+  }
+  .sheet .backstory-snip::before { content: '“'; color: var(--gold); font-family: var(--font-display); font-size: 1.2em; margin-right: 0.1em; }
+  .sheet .backstory-snip::after  { content: '”'; color: var(--gold); font-family: var(--font-display); font-size: 1.2em; margin-left: 0.1em; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1080px) {
+    .forge-grid { grid-template-columns: 1fr; }
+    .sheet { position: static; }
+    .race-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<svg class="sigil" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="46" fill="none" stroke="#d4a84b" stroke-width="0.5" opacity="0.6"/>
+  <circle cx="50" cy="50" r="36" fill="none" stroke="#d4a84b" stroke-width="0.5" opacity="0.4"/>
+  <g stroke="#d4a84b" stroke-width="0.6" opacity="0.7">
+    <line x1="50" y1="4"  x2="50" y2="14"/>
+    <line x1="50" y1="86" x2="50" y2="96"/>
+    <line x1="4"  y1="50" x2="14" y2="50"/>
+    <line x1="86" y1="50" x2="96" y2="50"/>
+  </g>
+  <text x="50" y="55" text-anchor="middle" font-family="Cormorant Garamond" font-size="16" fill="#d4a84b" font-style="italic">⚔</text>
+</svg>
+
+<nav class="crumb-nav">
+  <a href="./home.html">The Codex</a>
+  <span class="sep">/</span>
+  <span style="color: var(--ember-soft)">Hero Forge</span>
+</nav>
+
+<main>
+
+  <header class="forge-header reveal reveal-1">
+    <div class="titling">
+      <div class="eyebrow">Folio I · Forms made of signals</div>
+      <h1>Forge of <span class="em">Champions</span></h1>
+      <p class="lede">
+        Inscribe a hero's name, choose their bloodline, distribute the
+        twenty points granted at birth, and pen their origin in the margins.
+      </p>
+    </div>
+    <div class="status-badge">
+      <div class="row"><span>form</span> <strong>valid</strong></div>
+      <div class="row pending"><span>name</span> <strong>checking…</strong></div>
+      <div class="row"><span>points</span> <strong>20 / 20</strong></div>
+    </div>
+  </header>
+
+  <div class="forge-grid">
+
+    <!-- ============================ LEFT: FORM ============================ -->
+    <section class="panel reveal reveal-2">
+
+      <!-- 1. Name (sync + async validation) -->
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">i.</span>
+          <span class="name">A name <span class="it">to be remembered</span></span>
+          <span class="line"></span>
+        </div>
+        <div class="input-shell">
+          <span class="icon">⌬</span>
+          <input type="text" placeholder="Whisper a name…" value="Lyra Stormbloom" aria-label="Hero name" />
+        </div>
+        <div class="field-meta">
+          <span class="ok">✓ unique in the chronicles</span>
+          <span>min 2 · async check</span>
+        </div>
+      </div>
+
+      <!-- 2. Race (custom control: RacePicker) -->
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">ii.</span>
+          <span class="name">Bloodline <span class="it">— a custom Control</span></span>
+          <span class="line"></span>
+        </div>
+        <div class="race-grid" role="radiogroup" aria-label="Race">
+          <button class="race-card" type="button" data-selected="false" role="radio" aria-checked="false">
+            <div class="glyph">☉</div>
+            <div class="name">Human</div>
+            <div class="bonus">+1 all</div>
+          </button>
+          <button class="race-card" type="button" data-selected="true" role="radio" aria-checked="true">
+            <div class="glyph">⌬</div>
+            <div class="name">Elf</div>
+            <div class="bonus">+3 agi · +2 int</div>
+          </button>
+          <button class="race-card" type="button" data-selected="false" role="radio" aria-checked="false">
+            <div class="glyph">⚒</div>
+            <div class="name">Dwarf</div>
+            <div class="bonus">+2 str · +3 end</div>
+          </button>
+          <button class="race-card" type="button" data-selected="false" role="radio" aria-checked="false">
+            <div class="glyph">☠</div>
+            <div class="name">Orc</div>
+            <div class="bonus">+3 str · +2 end</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Class (native select) -->
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">iii.</span>
+          <span class="name">Vocation</span>
+          <span class="line"></span>
+        </div>
+        <div class="input-shell">
+          <span class="icon">§</span>
+          <select aria-label="Class">
+            <option>Mage</option>
+            <option>Warrior</option>
+            <option>Rogue</option>
+            <option>Paladin</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 4. Stats (nested group + custom StatSlider control + cross-field validation) -->
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">iv.</span>
+          <span class="name">Attributes <span class="it">— custom StatSlider</span></span>
+          <span class="line"></span>
+        </div>
+        <div class="stats-block">
+
+          <div class="stat-row">
+            <div class="label">Strength <span class="bonus">+0</span></div>
+            <div class="bar"><div class="fill" style="width:33%"></div></div>
+            <div class="controls">
+              <button type="button">−</button>
+              <span class="value">5</span>
+              <button type="button">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="label">Agility <span class="bonus">+3</span></div>
+            <div class="bar"><div class="fill" style="width:73%"></div></div>
+            <div class="controls">
+              <button type="button">−</button>
+              <span class="value">8</span>
+              <button type="button">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="label">Intellect <span class="bonus">+2</span></div>
+            <div class="bar"><div class="fill" style="width:66%"></div></div>
+            <div class="controls">
+              <button type="button">−</button>
+              <span class="value">7</span>
+              <button type="button">+</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="label">Endurance <span class="bonus">+0</span></div>
+            <div class="bar"><div class="fill" style="width:33%"></div></div>
+            <div class="controls">
+              <button type="button">−</button>
+              <span class="value">5</span>
+              <button type="button">+</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="points-counter">
+          <span class="label">Points remaining</span>
+          <span class="value">0 / 20</span>
+        </div>
+      </div>
+
+      <!-- 5. Backstory (nested group: origin + biography) -->
+      <div class="field-group">
+        <div class="group-label">
+          <span class="num">v.</span>
+          <span class="name">Backstory <span class="it">— a nested group</span></span>
+          <span class="line"></span>
+        </div>
+
+        <div class="nested-group">
+          <div class="nested-label">field.backstory ↳</div>
+
+          <div class="field-group">
+            <div class="input-shell">
+              <span class="icon">▲</span>
+              <select aria-label="Origin">
+                <option>Born in a frost-bitten village</option>
+                <option>Raised in the floating libraries</option>
+                <option>Exiled from the obsidian court</option>
+                <option>Forged in the dragon-pits</option>
+                <option>Found beneath a fallen star</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-bottom:0">
+            <div class="input-shell">
+              <textarea placeholder="Pen the chapter of their youth…" aria-label="Biography">Of all the children of the silver wood, Lyra was the only one who could hear the song of the stones beneath her feet…</textarea>
+            </div>
+            <div class="field-meta">
+              <span>40 / 280</span>
+              <span class="ok">✓ minLength 20</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- submit -->
+      <div class="submit-row">
+        <button class="btn btn-ember" type="button"><span>⚔ Forge the champion</span></button>
+        <span class="save-blip">Inscribed in the codex</span>
+      </div>
+
+    </section>
+
+    <!-- ============================ RIGHT: CHARACTER SHEET ============================ -->
+    <aside class="sheet reveal reveal-3">
+
+      <svg class="crest" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="crestG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff6b35" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#c8344c" stop-opacity="0.5"/>
+          </linearGradient>
+        </defs>
+        <path d="M50 4 L88 22 L88 56 Q88 82 50 96 Q12 82 12 56 L12 22 Z"
+              fill="url(#crestG)" stroke="#d4a84b" stroke-width="1.2"/>
+        <text x="50" y="62" text-anchor="middle" font-family="Cormorant Garamond" font-size="36" fill="#f4e9c8" font-style="italic">L</text>
+        <path d="M50 4 L88 22 L88 56 Q88 82 50 96 Q12 82 12 56 L12 22 Z"
+              fill="none" stroke="#f4e9c8" stroke-width="0.4" opacity="0.4"
+              transform="scale(0.92) translate(4,4)"/>
+      </svg>
+
+      <div class="hero-name">Lyra <span class="italic-display" style="color:var(--ember-soft)">Stormbloom</span></div>
+      <div class="hero-class">Elf · Mage</div>
+
+      <div class="deco-rule"><span class="diamond"></span></div>
+
+      <div class="stats-mini">
+        <div class="row">
+          <span>STR</span>
+          <div class="bar"><div class="fill" style="width:33%"></div></div>
+          <span class="v">5</span>
+        </div>
+        <div class="row">
+          <span>AGI</span>
+          <div class="bar"><div class="fill" style="width:73%"></div></div>
+          <span class="v">11</span>
+        </div>
+        <div class="row">
+          <span>INT</span>
+          <div class="bar"><div class="fill" style="width:66%"></div></div>
+          <span class="v">9</span>
+        </div>
+        <div class="row">
+          <span>END</span>
+          <div class="bar"><div class="fill" style="width:33%"></div></div>
+          <span class="v">5</span>
+        </div>
+      </div>
+
+      <div class="deco-rule"><span class="diamond"></span></div>
+
+      <p class="backstory-snip">Of all the children of the silver wood, Lyra was the only one who could hear the song of the stones beneath her feet…</p>
+
+      <div style="margin-top: var(--space-6); display:flex; justify-content:space-between; font-family: var(--font-mono); font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color: var(--parchment-dim);">
+        <span>v.001</span>
+        <span>auto-saved</span>
+      </div>
+
+    </aside>
+
+  </div>
+
+</main>
+
+</body>
+</html>

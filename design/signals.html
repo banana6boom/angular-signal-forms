@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Resonance · The Signals Codex</title>
+<link rel="stylesheet" href="./tokens.css" />
+<style>
+  /* ============================================================
+     signals.html — The Resonance
+     Demonstrates: signal() · 2 chained computed() · effect() · CSS confetti
+     ============================================================ */
+
+  main {
+    min-height: 100vh;
+    padding: clamp(6rem, 11vh, 8rem) clamp(1.5rem, 5vw, 5rem) 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* -------- header -------- */
+  .res-header {
+    text-align: center;
+    margin-bottom: var(--space-12);
+  }
+  .res-header .eyebrow { margin-bottom: var(--space-4); }
+  .res-header h1 {
+    font-size: clamp(3rem, 6vw, 5.2rem);
+    line-height: 0.95;
+  }
+  .res-header h1 .em {
+    font-family: var(--font-italic);
+    font-style: italic;
+    color: var(--rune-cyan);
+    font-variation-settings: "opsz" 144;
+  }
+  .res-header .lede {
+    margin: var(--space-4) auto 0;
+    color: var(--parchment-dim);
+    font-style: italic;
+    font-family: var(--font-italic);
+    max-width: 56ch;
+    font-variation-settings: "opsz" 144;
+  }
+
+  /* -------- main grid -------- */
+  .res-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr) minmax(280px, 360px);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+  }
+
+  /* -------- panels -------- */
+  .panel {
+    border: var(--rule);
+    background: linear-gradient(180deg,
+      color-mix(in oklab, var(--ink-deep) 75%, transparent),
+      color-mix(in oklab, var(--ink-mist) 50%, transparent));
+    padding: var(--space-8);
+    position: relative;
+  }
+  .panel::before, .panel::after {
+    content: ''; position: absolute; width: 14px; height: 14px;
+  }
+  .panel::before { top: -1px; left: -1px; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+  .panel::after  { bottom: -1px; right: -1px; border-bottom: 1px solid var(--gold); border-right: 1px solid var(--gold); }
+
+  .panel-title {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 50%, transparent), transparent);
+  }
+
+  /* -------- left panel: signal readout -------- */
+  .signal-row {
+    margin-bottom: var(--space-6);
+  }
+  .signal-row:last-child { margin-bottom: 0; }
+
+  .signal-row .name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+  .signal-row .kind {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1px solid;
+  }
+  .signal-row .kind.signal   { color: var(--ember);     border-color: color-mix(in oklab, var(--ember) 50%, transparent); }
+  .signal-row .kind.computed { color: var(--rune-cyan); border-color: color-mix(in oklab, var(--rune-cyan) 50%, transparent); }
+  .signal-row .id {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--parchment);
+    letter-spacing: 0.02em;
+  }
+
+  .signal-row .formula {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--parchment-soft);
+    margin-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    border-left: 1px solid color-mix(in oklab, var(--gold) 35%, transparent);
+    line-height: 1.5;
+  }
+
+  .signal-row .value {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--ember);
+    text-shadow: 0 0 24px color-mix(in oklab, var(--ember) 50%, transparent);
+    transition: color 0.5s, text-shadow 0.5s;
+    letter-spacing: -0.01em;
+  }
+  .signal-row.harmonic .value { color: var(--gold); text-shadow: 0 0 24px color-mix(in oklab, var(--gold) 50%, transparent); }
+  .signal-row.echo .value     { color: var(--rune-cyan); text-shadow: 0 0 24px color-mix(in oklab, var(--rune-cyan) 50%, transparent); }
+
+  .arrow-down {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: var(--space-4) 0 var(--space-4) var(--space-4);
+    color: var(--parchment-soft);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+  }
+  .arrow-down::before {
+    content: '';
+    width: 1px; height: 22px;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--gold) 60%, transparent), transparent);
+  }
+  .arrow-down::after {
+    content: '↓';
+    color: var(--gold);
+    font-size: 0.85rem;
+  }
+
+  /* -------- middle: stage with three separate orbs -------- */
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .stage circle.orb {
+    transition: r 800ms cubic-bezier(.22,.61,.36,1);
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: orb-pulse 3.2s ease-in-out infinite;
+  }
+  .stage .seed-orb     { fill: color-mix(in oklab, var(--ember) 18%, transparent);     stroke: var(--ember);     stroke-width: 1.6; filter: drop-shadow(0 0 22px color-mix(in oklab, var(--ember) 75%, transparent)); animation-delay: 0s; }
+  .stage .harmonic-orb { fill: color-mix(in oklab, var(--gold) 14%, transparent);       stroke: var(--gold);       stroke-width: 1.6; filter: drop-shadow(0 0 22px color-mix(in oklab, var(--gold) 65%, transparent)); animation-delay: 0.4s; }
+  .stage .echo-orb     { fill: color-mix(in oklab, var(--rune-cyan) 12%, transparent); stroke: var(--rune-cyan); stroke-width: 1.6; filter: drop-shadow(0 0 22px color-mix(in oklab, var(--rune-cyan) 65%, transparent)); animation-delay: 0.8s; }
+
+  @keyframes orb-pulse {
+    0%, 100% { transform: scale(1);    opacity: 1; }
+    50%      { transform: scale(1.04); opacity: 0.92; }
+  }
+
+  /* connector lines between orbs */
+  .stage .connector {
+    stroke: color-mix(in oklab, var(--gold) 50%, transparent);
+    stroke-width: 0.8;
+    stroke-dasharray: 3 4;
+  }
+  .stage .arrow-head {
+    fill: var(--gold);
+  }
+
+  .stage .orb-label {
+    fill: var(--parchment);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .stage .orb-value {
+    fill: var(--parchment);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .stage .formula-label {
+    fill: var(--parchment-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    letter-spacing: 0.05em;
+  }
+
+  /* -------- right panel: cast button + log -------- */
+  .cast-block { display: flex; flex-direction: column; gap: var(--space-6); }
+
+  .big-cast {
+    width: 100%;
+    aspect-ratio: 1.6;
+    border: 1px solid var(--ember);
+    background: linear-gradient(135deg,
+      color-mix(in oklab, var(--ember) 22%, transparent),
+      color-mix(in oklab, var(--blood) 12%, transparent));
+    color: var(--parchment);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    transition: all 0.3s cubic-bezier(.22,.61,.36,1);
+  }
+  .big-cast:hover {
+    box-shadow: 0 0 40px color-mix(in oklab, var(--ember) 60%, transparent);
+    transform: translateY(-1px);
+  }
+  .big-cast .glyph {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 3rem;
+    color: var(--ember-soft);
+    line-height: 1;
+  }
+  .big-cast .label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--parchment);
+  }
+  .big-cast .hint {
+    font-family: var(--font-italic);
+    font-style: italic;
+    font-size: 0.78rem;
+    color: var(--parchment-dim);
+    font-variation-settings: "opsz" 144;
+  }
+
+  .pulse-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid color-mix(in oklab, var(--gold) 30%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--parchment-dim);
+  }
+  .pulse-toggle .switch {
+    width: 32px; height: 16px; border-radius: 8px;
+    background: color-mix(in oklab, var(--rune-cyan) 30%, transparent);
+    border: 1px solid var(--rune-cyan);
+    position: relative;
+  }
+  .pulse-toggle .switch::after {
+    content: ''; position: absolute;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--rune-cyan);
+    top: 2px; right: 2px;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .effect-log {
+    border: 1px solid color-mix(in oklab, var(--gold) 25%, transparent);
+    padding: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--parchment-dim);
+    background: color-mix(in oklab, var(--ink-void) 50%, transparent);
+    max-height: 180px;
+    overflow: hidden;
+  }
+  .effect-log .head {
+    color: var(--gold);
+    margin-bottom: var(--space-2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-size: 0.62rem;
+  }
+  .effect-log .line {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+    border-bottom: 1px dashed color-mix(in oklab, var(--gold) 15%, transparent);
+  }
+  .effect-log .line:last-child { border: none; }
+  .effect-log .line .ts { color: var(--parchment-dim); }
+  .effect-log .line .ev { color: var(--ember-soft); }
+
+  /* -------- ripple waves emanating from each orb -------- */
+  .stage .ripple {
+    fill: none;
+    stroke-width: 1.5;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: ripple-out 1.6s cubic-bezier(.16,.7,.28,1) infinite;
+    opacity: 0;
+  }
+  .stage .ripple.seed     { stroke: var(--ember); }
+  .stage .ripple.harmonic { stroke: var(--gold); }
+  .stage .ripple.echo     { stroke: var(--rune-cyan); }
+
+  .stage .ripple.delay-1 { animation-delay: 0.0s; }
+  .stage .ripple.delay-2 { animation-delay: 0.4s; }
+  .stage .ripple.delay-3 { animation-delay: 0.8s; }
+
+  @keyframes ripple-out {
+    0%   { transform: scale(0.55); opacity: 0; stroke-width: 2.5; }
+    15%  { opacity: 0.9; }
+    100% { transform: scale(2.4);  opacity: 0; stroke-width: 0.4; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px) {
+    .res-grid { grid-template-columns: 1fr; gap: var(--space-8); }
+    .stage { max-width: 420px; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="sigil" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="46" fill="none" stroke="#6ff7e6" stroke-width="0.5" opacity="0.5"/>
+  <circle cx="50" cy="50" r="32" fill="none" stroke="#6ff7e6" stroke-width="0.5" opacity="0.4"/>
+  <circle cx="50" cy="50" r="18" fill="none" stroke="#6ff7e6" stroke-width="0.5" opacity="0.3"/>
+  <text x="50" y="55" text-anchor="middle" font-family="Cormorant Garamond" font-size="14" fill="#6ff7e6" font-style="italic">∿</text>
+</svg>
+
+<nav class="crumb-nav">
+  <a href="./home.html">The Codex</a>
+  <span class="sep">/</span>
+  <span style="color: var(--rune-cyan)">The Resonance</span>
+</nav>
+
+<main>
+
+  <header class="res-header reveal reveal-1">
+    <div class="eyebrow">Folio II · Pure signals &amp; effects</div>
+    <h1>The <span class="em">Resonance</span></h1>
+    <p class="lede">A primal sigil of three concentric echoes — one signal, two computed, one effect, and a small storm of light.</p>
+  </header>
+
+  <div class="res-grid">
+
+    <!-- ============ LEFT: SIGNAL READOUT ============ -->
+    <aside class="panel reveal reveal-2">
+      <div class="panel-title">∿ readout</div>
+
+      <div class="signal-row seed">
+        <div class="name">
+          <span class="kind signal">signal</span>
+          <span class="id">seed</span>
+        </div>
+        <div class="formula">signal&lt;number&gt;(60)</div>
+        <div class="value">82</div>
+      </div>
+
+      <div class="arrow-down">harmonic = seed · 1.4</div>
+
+      <div class="signal-row harmonic">
+        <div class="name">
+          <span class="kind computed">computed</span>
+          <span class="id">harmonic</span>
+        </div>
+        <div class="formula">() =&gt; seed() * 1.4</div>
+        <div class="value">115</div>
+      </div>
+
+      <div class="arrow-down">echo = harmonic + sin(seed)</div>
+
+      <div class="signal-row echo">
+        <div class="name">
+          <span class="kind computed">computed</span>
+          <span class="id">echo</span>
+        </div>
+        <div class="formula">() =&gt; harmonic() + sin(seed()/10)·30</div>
+        <div class="value">144</div>
+      </div>
+    </aside>
+
+    <!-- ============ MIDDLE: STAGE ============ -->
+    <div class="stage reveal reveal-3" aria-label="Three orbs whose radii are bound to seed, harmonic and echo signals">
+      <svg viewBox="0 0 720 405">
+        <defs>
+          <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" class="arrow-head"/>
+          </marker>
+        </defs>
+
+        <!-- baseline guide -->
+        <line x1="40" y1="200" x2="680" y2="200" stroke="#d4a84b" stroke-width="0.4" stroke-dasharray="2 6" opacity="0.4"/>
+
+        <!-- connectors with arrows -->
+        <line class="connector" x1="190" y1="200" x2="290" y2="200" marker-end="url(#arrowhead)"/>
+        <line class="connector" x1="430" y1="200" x2="530" y2="200" marker-end="url(#arrowhead)"/>
+
+        <!-- ORB 1: seed -->
+        <circle class="orb seed-orb" cx="120" cy="200" r="60"/>
+        <text class="orb-label" x="120" y="320" text-anchor="middle">SEED · signal</text>
+        <text class="orb-value" x="120" y="340" text-anchor="middle">82</text>
+        <text class="formula-label" x="120" y="80" text-anchor="middle">signal&lt;number&gt;</text>
+
+        <!-- ORB 2: harmonic -->
+        <circle class="orb harmonic-orb" cx="360" cy="200" r="84"/>
+        <text class="orb-label" x="360" y="320" text-anchor="middle">HARMONIC · computed</text>
+        <text class="orb-value" x="360" y="340" text-anchor="middle">115</text>
+        <text class="formula-label" x="360" y="80" text-anchor="middle">() ⇒ seed() * 1.4</text>
+
+        <!-- ORB 3: echo -->
+        <circle class="orb echo-orb" cx="600" cy="200" r="105"/>
+        <text class="orb-label" x="600" y="320" text-anchor="middle">ECHO · computed</text>
+        <text class="orb-value" x="600" y="340" text-anchor="middle">144</text>
+        <text class="formula-label" x="600" y="80" text-anchor="middle">() ⇒ harmonic() + sin(seed()/10)·30</text>
+
+        <!-- ripple waves (preview: looping; in Angular: triggered by effect) -->
+        <g aria-hidden="true">
+          <circle class="ripple seed delay-1" cx="120" cy="200" r="60"/>
+          <circle class="ripple seed delay-2" cx="120" cy="200" r="60"/>
+          <circle class="ripple harmonic delay-2" cx="360" cy="200" r="84"/>
+          <circle class="ripple harmonic delay-3" cx="360" cy="200" r="84"/>
+          <circle class="ripple echo delay-1" cx="600" cy="200" r="105"/>
+          <circle class="ripple echo delay-3" cx="600" cy="200" r="105"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ============ RIGHT: CAST + LOG ============ -->
+    <aside class="reveal reveal-4">
+      <div class="cast-block">
+        <button class="big-cast" type="button" aria-label="Cast resonance">
+          <span class="glyph">∿</span>
+          <span class="label">Cast resonance</span>
+          <span class="hint">— or wait for the auto-pulse</span>
+        </button>
+
+        <div class="pulse-toggle">
+          <span>auto-pulse · 4s</span>
+          <span class="switch"></span>
+        </div>
+
+        <div class="effect-log">
+          <div class="head">effect log</div>
+          <div class="line"><span class="ts">14:21:08</span><span class="ev">seed → 82</span></div>
+          <div class="line"><span class="ts">14:21:04</span><span class="ev">seed → 47</span></div>
+          <div class="line"><span class="ts">14:21:00</span><span class="ev">seed → 153</span></div>
+          <div class="line"><span class="ts">14:20:56</span><span class="ev">seed → 96</span></div>
+          <div class="line"><span class="ts">14:20:52</span><span class="ev">seed → 60</span></div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+</main>
+
+</body>
+</html>
