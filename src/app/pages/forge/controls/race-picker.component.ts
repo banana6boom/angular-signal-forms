@@ -5,17 +5,15 @@ import { RACES, RACE_LABELS, RACE_GLYPHS, RACE_BONUS_LABELS, type Race } from '.
 @Component({
   selector: 'app-race-picker',
   template: `
-    <div class="race-grid" role="radiogroup" aria-label="Race">
+    <div class="race-grid" role="group" aria-label="Race">
       @for (race of races; track race) {
         <button
           type="button"
-          role="radio"
           class="race-card"
           [attr.data-selected]="race === value()"
-          [attr.aria-checked]="race === value()"
+          [attr.aria-pressed]="race === value()"
+          [attr.aria-label]="labels[race] + ', ' + bonuses[race]"
           (click)="value.set(race)"
-          (keydown.enter)="value.set(race)"
-          (keydown.space)="value.set(race); $event.preventDefault()"
         >
           <div class="glyph" aria-hidden="true">{{ glyphs[race] }}</div>
           <div class="name">{{ labels[race] }}</div>

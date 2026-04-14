@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -48,6 +49,7 @@ import {
 export class ForgeComponent {
   private readonly nameService = inject(HeroNameService);
   private readonly storage = inject(HeroStorageService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly classes = CLASSES;
   protected readonly classLabels = CLASS_LABELS;
@@ -113,6 +115,10 @@ export class ForgeComponent {
       this.showSaveBlip.set(true);
       if (this.blipTimer) clearTimeout(this.blipTimer);
       this.blipTimer = setTimeout(() => this.showSaveBlip.set(false), 1500);
+    });
+
+    this.destroyRef.onDestroy(() => {
+      if (this.blipTimer) clearTimeout(this.blipTimer);
     });
   }
 
